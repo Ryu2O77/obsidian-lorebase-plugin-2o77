@@ -1,4 +1,5 @@
 import type { RelatedMediaLink, UserRating } from '../../types';
+import { parseStoredUserRating } from '../../utils/rating';
 
 export function parseNumber(value: unknown): number | null {
     if (value === null || value === undefined || value === '') return null;
@@ -19,26 +20,18 @@ export function parseYear(value: unknown): number | null {
 }
 
 export function parseUserRating(value: unknown): UserRating {
-    const parsed = parseNumber(value);
-    if (parsed === null) return null;
-    const rating = Math.round(parsed * 2) / 2;
-    return rating >= 0.5 && rating <= 5 ? rating : null;
+    return parseStoredUserRating(value);
 }
 
 /**
  * Notes created before half stars existed (or by the Notion converter) keep the whole
  * star in the rating field and the exact value in `rating_exact`. When both agree
- * (within one star) the exact half-star value wins.
+ * (within one star) the exact value wins.
  */
 export function resolveExactRating(rating: UserRating, exact: unknown): UserRating {
     const parsed = parseUserRating(exact);
     if (parsed !== null && rating !== null && Math.abs(parsed - rating) < 1) return parsed;
     return rating;
-}
-
-/** Rating bucket (1..5) used by emoji badges and distribution charts. */
-export function ratingBucket(rating: number): 1 | 2 | 3 | 4 | 5 {
-    return Math.min(5, Math.max(1, Math.round(rating))) as 1 | 2 | 3 | 4 | 5;
 }
 
 export function parseRelatedMedia(raw: unknown): RelatedMediaLink[] {

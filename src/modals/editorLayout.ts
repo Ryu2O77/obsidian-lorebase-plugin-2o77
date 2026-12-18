@@ -17,6 +17,17 @@ export interface EditorLayoutOptions {
  * heart favorite button). Works on any editor; panels that are missing are skipped.
  */
 export function arrangeEditorLayout(root: HTMLElement, options: EditorLayoutOptions = {}): void {
+    // The updated (compact) editor of upstream has its own layout; only the classic editor is rearranged.
+    if (root.classList.contains('lorebase-compact-editor') || root.closest('.lorebase-compact-editor')) return;
+    try {
+        arrangeClassicEditorLayout(root, options);
+    } catch (error) {
+        // A layout problem must never stop the editor from opening.
+        console.error('Lorebase: editor layout failed', error);
+    }
+}
+
+function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOptions): void {
     if (Platform.isMobile) return;
     const left = root.querySelector<HTMLElement>('.lorebase-editmode-column-left');
     const center = root.querySelector<HTMLElement>('.lorebase-editmode-column-center');

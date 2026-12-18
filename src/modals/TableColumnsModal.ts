@@ -10,7 +10,7 @@ export class TableColumnsModal extends Modal {
     constructor(
         app: App,
         private readonly available: TableColumnDef[],
-        private readonly config: TableViewConfig | undefined,
+        _config: TableViewConfig | undefined,
         shown: string[],
         private readonly onApply: (columns: string[]) => void
     ) {

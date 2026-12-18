@@ -1,4 +1,6 @@
 export class App {}
+export function requireApiVersion(_version: string): boolean { return true; }
+
 
 export class TFile {
     path: string;
@@ -50,15 +52,6 @@ export class Notice {
     constructor(_message: string, _timeout?: number) {
         return;
     }
-}
-
-if (typeof window === 'undefined') {
-    Object.defineProperty(globalThis, 'window', {
-        value: {
-            setTimeout: (...args: Parameters<typeof setTimeout>) => setTimeout(...args),
-        },
-        configurable: true,
-    });
 }
 
 type RequestUrlOptions = string | { url: string; method?: string; headers?: Record<string, string>; body?: string | ArrayBuffer };
@@ -120,4 +113,8 @@ export class Menu {
     }
     addSeparator(): this { return this; }
     showAtPosition(_position: { x: number; y: number }): void { Menu.shown.push(this); }
+}
+
+export function setTooltip(element: HTMLElement, text: string): void {
+    element.setAttribute('data-tooltip', text);
 }

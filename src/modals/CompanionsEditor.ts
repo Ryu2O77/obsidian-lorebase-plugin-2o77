@@ -2,7 +2,7 @@ import { setIcon } from 'obsidian';
 import { Companion, CompanionStatus } from '../types';
 import { bindStarHover, paintStars, starValueFromClick } from './halfStars';
 import { t } from '../localization';
-import { COMPANION_STATUSES, addNames, parseHalfRating, parseNameList } from '../services/media/people';
+import { COMPANION_STATUSES, addNames, parseNameList } from '../services/media/people';
 
 export interface CompanionsEditorOptions {
     /** Show the "Watched with" block (people + their status/rating) */

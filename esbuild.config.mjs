@@ -25,6 +25,8 @@ const scriptContext = await esbuild.context({
     ],
     format: "cjs",
     target: "es2018",
+    // Obsidian’s CommonJS loader has no native dynamic-import callback.
+    supported: { "dynamic-import": false },
     logLevel: "info",
     sourcemap: prod ? false : "inline",
     treeShaking: true,
@@ -33,7 +35,8 @@ const scriptContext = await esbuild.context({
 });
 
 const styleContext = await esbuild.context({
-    entryPoints: ["src/styles.css"],
+    entryPoints: ["src/styles.entry.css"],
+    loader: { '.svg': 'dataurl', '.png': 'dataurl' },
     bundle: true,
     target: "es2018",
     logLevel: "info",
