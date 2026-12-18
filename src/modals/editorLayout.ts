@@ -51,6 +51,14 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
                 area.placeholder = t('editDescription');
                 shell.addClass('lorebase-editmode-description-shell');
                 titleMeta.appendChild(shell);
+                // Upstream's description reader / personal-context styles are scoped to this class.
+                titleMeta.addClass('lorebase-notes-editor');
+                const personal = notes.querySelector<HTMLElement>('.lorebase-notes-personal-context');
+                if (personal) titleMeta.appendChild(personal);
+                // The read-only reader keeps its edit button in the hidden notes header, so start in edit mode:
+                // the description is a plain, directly editable text area here.
+                notes.querySelector<HTMLButtonElement>('[data-action="edit-description"]')?.click();
+                area.blur();
                 // Original title goes right below the description.
                 clampDescription(shell, area);
             }

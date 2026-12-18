@@ -20126,3 +20126,10 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-right-card .lorebase-companion-card.is-line .lorebase-companion-remove { position: absolute; }
 .lorebase-right-card .lorebase-companion-card.is-line { position: relative; padding-right: 30px; }
 .lorebase-right-card .lorebase-companion-card.is-line .lorebase-companion-remove { top: 4px; right: 4px; margin: 0; }
+
+/* Description moved into the identity panel: honour [hidden] on the upstream reader controls */
+.lorebase-editmode-title-meta .lorebase-notes-reader[hidden],
+.lorebase-editmode-title-meta .lorebase-notes-read-more[hidden],
+.lorebase-editmode-title-meta .lorebase-notes-add-action[hidden],
+.lorebase-editmode-title-meta .lorebase-notes-edit-action[hidden],
+.lorebase-editmode-title-meta .lorebase-editmode-notes-input[hidden] { display: none !important; }
