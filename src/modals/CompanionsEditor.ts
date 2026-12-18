@@ -1,4 +1,4 @@
-import { setIcon } from 'obsidian';
+import { Platform, setIcon } from 'obsidian';
 import { Companion, CompanionStatus } from '../types';
 import { bindStarHover, paintStars, starValueFromClick } from './halfStars';
 import { t } from '../localization';
@@ -84,10 +84,15 @@ export class CompanionsEditor {
             if (ratingPanel) {
                 ratingPanel.querySelector('.lorebase-companion-people-block')?.remove();
                 peopleHost = createDiv({ cls: 'lorebase-companion-people-block' });
-                // Inside the personal-rating box so both read as one section.
+                // Classic desktop editor: the block sits in the right sidebar, right under the community rating
+                // (editorLayout groups it with that card). Otherwise it stays inside the personal-rating box.
+                const view = this.host.closest('.lorebase-editmode-view');
+                const sidebar = view?.querySelector<HTMLElement>('.lorebase-editmode-column-right') ?? null;
+                const classic = !Platform.isMobile && !view?.closest('.lorebase-compact-editor') && !view?.classList.contains('lorebase-compact-editor');
                 const wrap = ratingPanel.querySelector('.lorebase-editmode-rating-wrap');
                 const dates = ratingPanel.querySelector('.lorebase-editmode-play-dates');
-                if (wrap) wrap.appendChild(peopleHost);
+                if (sidebar && classic) sidebar.appendChild(peopleHost);
+                else if (wrap) wrap.appendChild(peopleHost);
                 else if (dates) dates.after(peopleHost);
                 else ratingPanel.appendChild(peopleHost);
                 this.host.addClass('is-people-moved');

@@ -503,7 +503,7 @@ function groupRightColumn(right: HTMLElement): void {
         }
         return card;
     };
-    const top = make(['.lorebase-editmode-community-rating', '.lorebase-source-panel'], 'is-source');
+    const top = make(['.lorebase-editmode-community-rating', '.lorebase-companion-people-block', '.lorebase-source-panel'], 'is-source');
     const list = make([
         '.lorebase-genres-block',
         '.lorebase-editmode-advanced:not(.lorebase-editmode-tags)',
