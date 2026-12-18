@@ -606,7 +606,7 @@ export class VideoEditModal extends Modal {
                 this.selectedRating = value;
                 this.updateRatingUI(root);
             }, t('editPersonalRating'));
-        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star)').forEach(btn => {
+        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star):not(.lorebase-companion-star)').forEach(btn => {
             btn.addEventListener('click', (event) => {
                 const value = Number(btn.dataset.rating);
                 const rect = btn.getBoundingClientRect();
@@ -1292,7 +1292,7 @@ export class VideoEditModal extends Modal {
     }
 
     private updateRatingUI(root: HTMLElement): void {
-        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star)').forEach(btn => {
+        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star):not(.lorebase-companion-star)').forEach(btn => {
             const value = Number(btn.dataset.rating ?? '0');
             paintRatingStar(btn, value, this.selectedRating, this.ratingSettings, this.item.type);
         });

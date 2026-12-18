@@ -1670,7 +1670,7 @@ export class EditModal extends Modal {
     }
 
     private updateRatingUI(root: HTMLElement): void {
-        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star)').forEach(btn => {
+        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star):not(.lorebase-companion-star)').forEach(btn => {
             const value = Number(btn.dataset.rating ?? '0');
             paintRatingStar(btn, value, this.selectedRating, this.ratingSettings, 'game');
         });

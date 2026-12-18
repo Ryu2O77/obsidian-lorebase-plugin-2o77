@@ -1003,7 +1003,7 @@ export class ReadingEditModal extends Modal {
 
     private updateRatingUI(root: HTMLElement): void {
         this.cycleEditor?.refreshCurrent();
-        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star)').forEach(btn => {
+        root.querySelectorAll<HTMLButtonElement>('.lorebase-editmode-star:not(.lorebase-criterion-star):not(.lorebase-companion-star)').forEach(btn => {
             const value = Number(btn.dataset.rating ?? '0');
             paintRatingStar(btn, value, this.selectedRating, this.ratingSettings, this.item.type);
         });

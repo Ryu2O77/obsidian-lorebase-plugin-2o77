@@ -215,7 +215,7 @@ export class CompanionsEditor {
         const valueEl = ratingBody.createSpan({ cls: 'lorebase-editmode-rating-value lorebase-companion-rating-value' });
         for (let value = 1; value <= 5; value++) {
             const star = stars.createEl('button', {
-                cls: 'lorebase-editmode-star',
+                cls: 'lorebase-editmode-star lorebase-companion-star',
                 text: String.fromCharCode(9733),
                 attr: { type: 'button', 'data-rating': String(value), 'aria-label': `${t('editRating')} ${value}` },
             });
