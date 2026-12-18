@@ -20133,3 +20133,18 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-editmode-title-meta .lorebase-notes-add-action[hidden],
 .lorebase-editmode-title-meta .lorebase-notes-edit-action[hidden],
 .lorebase-editmode-title-meta .lorebase-editmode-notes-input[hidden] { display: none !important; }
+
+/* Description: read-only reader by default, pencil to edit */
+.lorebase-editmode-description-shell { position: relative; }
+.lorebase-editmode-description-shell .lorebase-notes-reader-content { cursor: text; padding-right: 26px; }
+.lorebase-editmode-description-shell .lorebase-desc-edit {
+    position: absolute; top: 2px; right: 0; width: 24px; height: 24px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; box-shadow: none; color: var(--text-faint); border-radius: 6px; cursor: pointer; opacity: 0;
+}
+.lorebase-editmode-description-shell:hover .lorebase-desc-edit,
+.lorebase-editmode-description-shell .lorebase-desc-edit:focus-visible { opacity: 1; }
+.lorebase-editmode-description-shell .lorebase-desc-edit:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.lorebase-editmode-description-shell .lorebase-desc-edit svg { width: 14px; height: 14px; }
+.lorebase-editmode-description-shell .lorebase-editmode-notes-input { max-height: none; resize: none; overflow: hidden; }
+.lorebase-editmode-title-meta.is-reading-notes .lorebase-desc-edit { display: inline-flex; }
+.lorebase-editmode-title-meta:not(.is-reading-notes) .lorebase-desc-edit { display: none; }

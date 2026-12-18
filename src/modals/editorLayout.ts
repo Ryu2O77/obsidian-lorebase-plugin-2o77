@@ -55,12 +55,22 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
                 titleMeta.addClass('lorebase-notes-editor');
                 const personal = notes.querySelector<HTMLElement>('.lorebase-notes-personal-context');
                 if (personal) titleMeta.appendChild(personal);
-                // The read-only reader keeps its edit button in the hidden notes header, so start in edit mode:
-                // the description is a plain, directly editable text area here.
-                notes.querySelector<HTMLButtonElement>('[data-action="edit-description"]')?.click();
-                area.blur();
-                // Original title goes right below the description.
-                clampDescription(shell, area);
+                // Read-only by default (upstream reader with "Read more"); click the text or the pencil to edit,
+                // leave the field to go back to reading. The upstream edit button lives in the hidden notes header.
+                const editBtn = notes.querySelector<HTMLButtonElement>('[data-action="edit-description"]');
+                const syncReading = (): void => titleMeta.toggleClass('is-reading-notes', notes.hasClass('is-reading-notes'));
+                syncReading();
+                new MutationObserver(syncReading).observe(notes, { attributes: true, attributeFilter: ['class'] });
+                growWithContent(area);
+                const pencil = shell.createEl('button', { cls: 'lorebase-desc-edit', attr: { type: 'button', 'aria-label': t('editDescription'), title: t('editDescription') } });
+                setIcon(pencil, 'pencil');
+                const startEditing = (): void => { if (notes.hasClass('is-reading-notes')) editBtn?.click(); };
+                pencil.addEventListener('click', startEditing);
+                shell.querySelector('.lorebase-notes-reader-content')?.addEventListener('click', (evt) => {
+                    if (!window.getSelection()?.toString()) startEditing();
+                    evt.stopPropagation();
+                });
+                area.addEventListener('blur', () => { if (!notes.hasClass('is-reading-notes')) editBtn?.click(); });
             }
             notes.removeClass('is-always-open');
             notes.setCssStyles({ display: 'none' });
@@ -523,27 +533,3 @@ function groupRightColumn(right: HTMLElement): void {
     if (top) right.prepend(top);
 }
 
-const DESCRIPTION_CLAMP_PX = 96;
-
-/** Description: grows with its text but is clamped to a few lines, with a show more / less toggle. */
-function clampDescription(shell: HTMLElement, area: HTMLTextAreaElement): void {
-    growWithContent(area);
-    const toggle = shell.createEl('button', { cls: 'lorebase-desc-toggle', attr: { type: 'button' } });
-    let expanded = false;
-    const apply = (): void => {
-        const overflowing = area.scrollHeight > DESCRIPTION_CLAMP_PX + 6;
-        const focused = activeDocument.activeElement === area;
-        shell.toggleClass('is-clamped', overflowing && !expanded && !focused);
-        toggle.toggleClass('is-hidden', !overflowing);
-        toggle.empty();
-        setIcon(toggle, expanded ? 'chevron-up' : 'chevron-down');
-        toggle.setAttribute('aria-label', expanded ? t('editShowLess') : t('editShowMore'));
-        toggle.setAttribute('title', expanded ? t('editShowLess') : t('editShowMore'));
-    };
-    toggle.addEventListener('click', () => { expanded = !expanded; apply(); });
-    area.addEventListener('focus', () => shell.removeClass('is-clamped'));
-    area.addEventListener('blur', apply);
-    area.addEventListener('input', apply);
-    window.requestAnimationFrame(apply);
-    window.setTimeout(apply, 300);
-}
