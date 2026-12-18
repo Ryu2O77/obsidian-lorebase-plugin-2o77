@@ -228,18 +228,28 @@ export interface RelatedCandidateLike {
  * case-insensitive) or at least one shared franchise. Already-linked paths are
  * excluded by the caller before calling this (pass only the remaining pool).
  */
+function relatedKey(value: unknown): string {
+    if (Array.isArray(value)) return value.map(relatedKey).filter(Boolean).join(', ');
+    return typeof value === 'string' ? value.trim().toLocaleLowerCase() : '';
+}
+
+function relatedKeys(value: unknown): string[] {
+    const list = Array.isArray(value) ? value : value ? [value] : [];
+    return list.map((entry) => relatedKey(entry)).filter(Boolean);
+}
+
 export function findRelatedSuggestions<T extends RelatedCandidateLike>(
     current: { path: string; director?: string | null; franchise?: string[] },
     pool: T[],
     limit = 6
 ): T[] {
-    const myDirector = (current.director ?? '').trim().toLocaleLowerCase();
-    const myFranchise = new Set((current.franchise ?? []).map((entry) => entry.trim().toLocaleLowerCase()).filter(Boolean));
+    const myDirector = relatedKey(current.director);
+    const myFranchise = new Set(relatedKeys(current.franchise));
     if (!myDirector && !myFranchise.size) return [];
     const matches = pool.filter((candidate) => {
         if (candidate.path === current.path) return false;
-        const sameDirector = Boolean(myDirector) && (candidate.director ?? '').trim().toLocaleLowerCase() === myDirector;
-        const sharedFranchise = (candidate.franchise ?? []).some((entry) => myFranchise.has(entry.trim().toLocaleLowerCase()));
+        const sameDirector = Boolean(myDirector) && relatedKey(candidate.director) === myDirector;
+        const sharedFranchise = relatedKeys(candidate.franchise).some((entry) => myFranchise.has(entry));
         return sameDirector || sharedFranchise;
     });
     return matches.slice(0, limit);
