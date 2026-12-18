@@ -15148,7 +15148,8 @@ a.lorebase-about-meta-value:hover {
 
 /* Season "+" as the last chip; delete confirmation; total in the episodes label */
 .lorebase-editmode-view .lorebase-part-add-chip {
-    display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 0; height: 32px; padding: 0 12px;
+    border-radius: 12px; cursor: pointer; white-space: nowrap; font-size: 0.8rem; font-weight: 400; line-height: 1;
     background: transparent; border: 1px dashed var(--background-modifier-border); box-shadow: none; color: var(--text-muted);
 }
 .lorebase-part-add-chip:hover { color: var(--text-normal); border-color: var(--text-muted); }
