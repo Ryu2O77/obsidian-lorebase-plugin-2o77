@@ -20088,3 +20088,33 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-about-rights-icon { display: inline-flex; color: var(--lorebase-accent); }
 .lorebase-about-rights-icon svg { width: 17px; height: 17px; }
 .lorebase-about-legal .lorebase-about-rights-notice p { display: block; margin: 0; line-height: 1.7; }
+
+/* "Status for": one compact line per person (name, status icons, stars, remove) */
+.lorebase-companion-people-block { margin-top: 8px; padding-top: 8px; gap: 6px; }
+.lorebase-companion-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lorebase-companion-head .lorebase-editmode-panel-title { margin: 0; font-size: 0.7rem; }
+.lorebase-companion-head-add { display: flex; align-items: center; gap: 6px; }
+.lorebase-companion-head-add .lorebase-companion-add { min-width: 26px; height: 24px; padding: 0 8px; line-height: 1; }
+.lorebase-companion-people-block .lorebase-companion-rows { gap: 4px; margin-top: 0; }
+.lorebase-companion-card.is-line {
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 5px 8px; border-radius: 10px;
+}
+.lorebase-companion-card.is-line .lorebase-companion-card-name {
+    flex: 0 1 84px; min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-transform: none; letter-spacing: 0; font-size: 0.82rem; color: var(--text-normal); font-weight: 500;
+}
+.lorebase-companion-card.is-line .lorebase-companion-segments { flex: 0 0 auto; display: flex; gap: 3px; }
+.lorebase-companion-card.is-line .lorebase-companion-segments .lorebase-editmode-segment {
+    flex: 0 0 auto; width: 28px; min-height: 26px; height: 26px; padding: 0; justify-content: center;
+}
+.lorebase-companion-card.is-line .lorebase-editmode-segment-icon svg { width: 14px; height: 14px; }
+.lorebase-companion-card.is-line .lorebase-companion-rating-body { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; margin: 0; }
+.lorebase-companion-card.is-line .lorebase-editmode-stars { gap: 3px; }
+.lorebase-companion-card.is-line .lorebase-editmode-star { width: 24px; height: 24px; font-size: 0.85rem; border-radius: 7px; }
+.lorebase-companion-card.is-line .lorebase-companion-rating-value { font-size: 0.82rem; min-width: 2.2em; color: var(--text-muted); }
+.lorebase-companion-remove {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-left: auto; padding: 0;
+    background: transparent; border: 0; box-shadow: none; color: var(--text-faint); cursor: pointer; border-radius: 6px;
+}
+.lorebase-companion-remove:hover { color: var(--text-error); background: var(--background-modifier-hover); }
+.lorebase-companion-remove svg { width: 14px; height: 14px; }

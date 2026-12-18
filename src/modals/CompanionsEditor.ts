@@ -92,9 +92,10 @@ export class CompanionsEditor {
                 else ratingPanel.appendChild(peopleHost);
                 this.host.addClass('is-people-moved');
             }
-            peopleHost.createDiv({ cls: 'lorebase-editmode-panel-title-row' })
-                .createEl('h3', { cls: 'lorebase-editmode-panel-title', text: t('editWatchedWith') });
-            this.peopleEl = peopleHost.createDiv({ cls: 'lorebase-editmode-chip-row' });
+            const head = peopleHost.createDiv({ cls: 'lorebase-editmode-panel-title-row lorebase-companion-head' });
+            head.createEl('h3', { cls: 'lorebase-editmode-panel-title', text: t('editWatchedWith') });
+            // Only the "+" lives up here: every person is a single compact line below.
+            this.peopleEl = head.createDiv({ cls: 'lorebase-companion-head-add' });
             this.rowsEl = peopleHost.createDiv({ cls: 'lorebase-companion-rows' });
             this.renderPeople();
         }
@@ -145,18 +146,7 @@ export class CompanionsEditor {
         if (!this.peopleEl || !this.rowsEl) return;
         this.peopleEl.empty();
         this.rowsEl.empty();
-        for (const name of this.watchedWith) {
-            const chip = this.peopleEl.createEl('button', {
-                cls: 'lorebase-editmode-chip',
-                text: name,
-                attr: { type: 'button', title: t('editRemoveHint') },
-            });
-            chip.addEventListener('click', () => {
-                this.watchedWith = this.watchedWith.filter((entry) => entry.toLocaleLowerCase() !== name.toLocaleLowerCase());
-                this.renderPeople();
-            });
-            this.renderRow(this.ensure(name));
-        }
+        for (const name of this.watchedWith) this.renderRow(this.ensure(name));
         this.renderAddPerson(this.peopleEl);
     }
 
@@ -194,26 +184,20 @@ export class CompanionsEditor {
 
     private renderRow(entry: Companion): void {
         if (!this.rowsEl) return;
-        const card = this.rowsEl.createDiv({ cls: 'lorebase-companion-card' });
+        const card = this.rowsEl.createDiv({ cls: 'lorebase-companion-card is-line' });
 
-        const head = card.createDiv({ cls: 'lorebase-companion-card-head' });
-        head.createSpan({ cls: 'lorebase-companion-card-name', text: entry.name });
-        const clear = head.createEl('button', {
-            cls: 'lorebase-editmode-btn lorebase-editmode-btn-ghost lorebase-editmode-btn-tight',
-            text: t('editClear'),
-            attr: { type: 'button' },
-        });
+        card.createSpan({ cls: 'lorebase-companion-card-name', text: entry.name, attr: { title: entry.name } });
 
         const segments = card.createDiv({ cls: 'lorebase-editmode-segmented lorebase-companion-segments', attr: { role: 'tablist' } });
         const icons: Record<CompanionStatus, string> = { planned: 'circle', watching: 'play', completed: 'check', dropped: 'x', paused: 'pause' };
         const segmentButtons = new Map<CompanionStatus, HTMLButtonElement>();
         for (const value of COMPANION_STATUSES) {
+            const label = this.options.statusLabels[value];
             const button = segments.createEl('button', {
                 cls: 'lorebase-editmode-segment',
-                attr: { type: 'button', 'aria-pressed': 'false' },
+                attr: { type: 'button', 'aria-pressed': 'false', 'aria-label': label, title: label },
             });
             setIcon(button.createSpan({ cls: 'lorebase-editmode-segment-icon', attr: { 'aria-hidden': 'true' } }), icons[value]);
-            button.createSpan({ cls: 'lorebase-editmode-segment-label', text: this.options.statusLabels[value] });
             button.addEventListener('click', () => {
                 entry.status = entry.status === value ? null : value;
                 paintStatus();
@@ -245,17 +229,20 @@ export class CompanionsEditor {
         };
         const paintRating = (): void => {
             paintStars(stars, entry.rating);
-            valueEl.setText(`${(entry.rating ?? 0).toFixed(1)} / 5.0`);
+            valueEl.setText((entry.rating ?? 0).toFixed(1));
         };
         bindStarHover(stars, (value) => {
             paintStars(stars, value);
-            valueEl.setText(`${value.toFixed(1)} / 5.0`);
+            valueEl.setText(value.toFixed(1));
         }, paintRating);
-        clear.addEventListener('click', () => {
-            entry.status = null;
-            entry.rating = null;
-            paintStatus();
-            paintRating();
+        const remove = card.createEl('button', {
+            cls: 'lorebase-companion-remove',
+            attr: { type: 'button', 'aria-label': t('editRemoveHint'), title: t('editRemoveHint') },
+        });
+        setIcon(remove, 'x');
+        remove.addEventListener('click', () => {
+            this.watchedWith = this.watchedWith.filter((name) => name.toLocaleLowerCase() !== entry.name.toLocaleLowerCase());
+            this.renderPeople();
         });
         paintStatus();
         paintRating();
