@@ -1,5 +1,6 @@
 import type { Companion, CompanionStatus, MediaItem, SortField, TableViewConfig } from '../../types';
 import { COMPANION_STATUSES, personSlug } from '../../services/media/people';
+import { sumEpisodes } from '../../services/media/seriesProgress';
 
 export type TableCellKind = 'name' | 'status' | 'rating' | 'text' | 'number' | 'date' | 'list' | 'boolean' | 'personStatus' | 'personRating';
 
@@ -33,6 +34,7 @@ export interface TableLabels {
     name: string; status: string; rating: string; year: string; started: string; finished: string;
     tags: string; genres: string; favorite: string; community: string; progress: string; franchise: string;
     people: string; platforms: string; creators: string; artists: string; personStatus: string; personRating: string;
+    episodeTotal: string; episodeCurrent: string;
 }
 
 const BUILTINS: Array<{ key: string; label: keyof TableLabels; kind: TableCellKind; width: number }> = [
@@ -47,12 +49,35 @@ const BUILTINS: Array<{ key: string; label: keyof TableLabels; kind: TableCellKi
     { key: 'b:favorite', label: 'favorite', kind: 'boolean', width: 90 },
     { key: 'b:community', label: 'community', kind: 'number', width: 100 },
     { key: 'b:progress', label: 'progress', kind: 'text', width: 120 },
+    { key: 'b:episodeTotal', label: 'episodeTotal', kind: 'number', width: 120 },
+    { key: 'b:episodeCurrent', label: 'episodeCurrent', kind: 'text', width: 130 },
     { key: 'b:franchise', label: 'franchise', kind: 'list', width: 180 },
     { key: 'b:people', label: 'people', kind: 'list', width: 180 },
     { key: 'b:platforms', label: 'platforms', kind: 'list', width: 160 },
     { key: 'b:creators', label: 'creators', kind: 'list', width: 200 },
     { key: 'b:artists', label: 'artists', kind: 'list', width: 160 },
 ];
+
+/** Note properties that hold per-season episode counts are shown through the series-aware built-in columns instead. */
+const EPISODE_PROPERTY = /^episodes?[\s_-]*(total|current)$/i;
+
+export function episodeColumnAlias(key: string): string | null {
+    if (!key.startsWith('r:')) return null;
+    const match = EPISODE_PROPERTY.exec(key.slice(2).trim());
+    if (!match) return null;
+    return match[1].toLowerCase() === 'total' ? 'b:episodeTotal' : 'b:episodeCurrent';
+}
+
+/** Episodes of the whole series (every season) plus the active season, for anime and series. */
+export function getEpisodeCounts(item: MediaItem): { seasonCurrent: number | null; seasonTotal: number | null; current: number | null; total: number | null } | null {
+    if (item.type !== 'anime' && item.type !== 'series') return null;
+    const seasonCurrent = item.episodeCurrent ?? null;
+    const seasonTotal = item.episodeTotal ?? null;
+    const parts = item.parts ?? [];
+    if (!parts.length) return { seasonCurrent, seasonTotal, current: seasonCurrent, total: seasonTotal };
+    const sum = sumEpisodes(parts);
+    return { seasonCurrent, seasonTotal, current: sum.current, total: sum.total };
+}
 
 /** "release_date" -> "Release date" */
 export function humanizeKey(key: string): string {
@@ -78,7 +103,7 @@ export function getAvailableColumns(items: MediaItem[], labels: TableLabels): Ta
             if (!people.has(key)) people.set(key, name);
         }
         for (const [key, value] of Object.entries(item.rawFields ?? {})) {
-            if (properties.has(key) || value === null) continue;
+            if (properties.has(key) || value === null || episodeColumnAlias(`r:${key}`)) continue;
             if (Array.isArray(value)) properties.set(key, 'list');
             else if (typeof value === 'boolean') properties.set(key, 'boolean');
             else if (typeof value === 'number') properties.set(key, 'number');
@@ -100,7 +125,11 @@ export function resolveTableColumns(config: TableViewConfig | undefined, availab
     const byKey = new Map(available.map((entry) => [entry.key, entry]));
     const keys = config?.columns?.length ? config.columns : DEFAULT_TABLE_COLUMNS;
     const out: TableColumnDef[] = [];
-    for (const key of keys) {
+    const seen = new Set<string>();
+    for (const rawKey of keys) {
+        const key = episodeColumnAlias(rawKey) ?? rawKey;
+        if (seen.has(key)) continue;
+        seen.add(key);
         let def = byKey.get(key);
         // A column for a property or person that no item has yet is still shown, as plain text.
         if (!def && key.startsWith('r:')) def = { key, label: humanizeKey(key.slice(2)), kind: 'text', defaultWidth: 150, group: 'properties' };
@@ -124,7 +153,10 @@ export function getProgressText(item: MediaItem): string {
         return total ? `${current} / ${total}` : String(current);
     };
     switch (item.type) {
-        case 'anime': case 'series': return pair(item.episodeCurrent, item.episodeTotal);
+        case 'anime': case 'series': {
+            const counts = getEpisodeCounts(item);
+            return counts ? pair(counts.current, counts.total) : '';
+        }
         case 'book': return pair(item.pageCurrent, item.pageTotal);
         case 'manga': return pair(item.chapterCurrent, item.chapterTotal);
         default: return '';
@@ -165,6 +197,12 @@ export function getCellValue(item: MediaItem, def: TableColumnDef): CellValue {
         case 'b:favorite': return item.favorite;
         case 'b:community': return item.communityRating ?? null;
         case 'b:progress': return getProgressText(item) || null;
+        case 'b:episodeTotal': return getEpisodeCounts(item)?.total ?? null;
+        case 'b:episodeCurrent': {
+            const counts = getEpisodeCounts(item);
+            if (!counts || counts.current === null) return null;
+            return counts.seasonCurrent !== null && counts.seasonCurrent !== counts.current ? `${counts.current} (${counts.seasonCurrent})` : String(counts.current);
+        }
         case 'b:franchise': return item.franchise ?? [];
         case 'b:people': return item.watchedWith ?? [];
         case 'b:platforms': return item.platforms ?? [];

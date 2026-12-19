@@ -49,6 +49,9 @@ export interface TableViewOptions {
     isJustSaved: (item: MediaItem, column: TableColumnDef) => boolean;
 }
 
+/** Groups the user folded; kept for the session so a refresh does not reopen them. */
+const collapsedGroups = new Set<string>();
+
 export function buildTableLabels(): TableLabels {
     return {
         name: t('tableColName'), status: t('tableColStatus'), rating: t('tableColRating'), year: t('tableColYear'),
@@ -56,6 +59,7 @@ export function buildTableLabels(): TableLabels {
         favorite: t('tableColFavorite'), community: t('tableColCommunity'), progress: t('tableColProgress'),
         franchise: t('tableColFranchise'), people: t('tableColPeople'), platforms: t('tableColPlatforms'),
         creators: t('tableColCreators'), artists: t('tableColArtists'), personStatus: t('tableColStatus'), personRating: t('tableColScore'),
+        episodeTotal: 'Episodes total', episodeCurrent: 'Episodes current',
     };
 }
 
@@ -99,7 +103,7 @@ export class TableView {
             scroller.toggleClass('is-wrap', this.config.wrap);
             this.options.onConfigChange(this.snapshot());
         });
-        bar.createSpan({ cls: 'lorebase-table-bar-count', text: String(this.options.items.length) });
+        bar.createSpan({ cls: 'lorebase-table-bar-count', text: `${this.options.items.length} ${this.options.items.length === 1 ? 'title' : 'titles'}` });
 
         const scroller = wrap.createDiv({ cls: 'lorebase-table-scroll' });
         scroller.toggleClass('is-wrap', this.config.wrap);
@@ -108,7 +112,8 @@ export class TableView {
         const colgroup = this.tableEl.createEl('colgroup');
         for (const column of columns) {
             const col = colgroup.createEl('col');
-            col.style.width = `${columnWidth(this.config, column)}px`;
+            // The name column takes whatever width the other columns leave free.
+            if (column.kind !== 'name') col.style.width = `${columnWidth(this.config, column)}px`;
             this.colEls.set(column.key, col);
         }
         this.updateTableWidth();
@@ -132,7 +137,8 @@ export class TableView {
                     this.options.onSortChange(sortField, nextOrder);
                 });
             } else {
-                th.createSpan({ cls: 'lorebase-table-th-label', text: column.label, attr: { title: column.label } });
+                const staticBox = th.createDiv({ cls: 'lorebase-table-th-sort is-static' });
+                staticBox.createSpan({ cls: 'lorebase-table-th-label', text: column.label, attr: { title: column.label } });
             }
             const handle = th.createDiv({ cls: 'lorebase-table-resize', attr: { 'aria-hidden': 'true' } });
             this.bindResize(handle, column);
@@ -143,10 +149,26 @@ export class TableView {
             for (const group of this.options.groups) {
                 const row = body.createEl('tr', { cls: 'lorebase-table-group' });
                 const cell = row.createEl('td', { attr: { colspan: String(columns.length) } });
+                const caret = cell.createSpan({ cls: 'lorebase-table-group-caret', attr: { 'aria-hidden': 'true' } });
                 cell.createSpan({ cls: 'lorebase-table-group-label', text: group.label });
                 if (group.progress) cell.createSpan({ cls: 'lorebase-table-group-meta', text: group.progress.text, attr: { title: group.progress.title } });
-                cell.createSpan({ cls: 'lorebase-table-group-meta', text: String(group.items.length) });
-                for (const item of group.items) this.renderRow(body, item);
+                cell.createSpan({ cls: 'lorebase-table-group-count', text: String(group.items.length) });
+                const rows: HTMLElement[] = [];
+                for (const item of group.items) rows.push(this.renderRow(body, item));
+                const apply = (): void => {
+                    const collapsed = collapsedGroups.has(group.label);
+                    setIcon(caret, collapsed ? 'chevron-right' : 'chevron-down');
+                    row.toggleClass('is-collapsed', collapsed);
+                    row.setAttribute('aria-expanded', String(!collapsed));
+                    for (const entry of rows) entry.toggleClass('is-group-collapsed', collapsed);
+                };
+                row.addClass('is-toggle');
+                row.addEventListener('click', () => {
+                    if (collapsedGroups.has(group.label)) collapsedGroups.delete(group.label);
+                    else collapsedGroups.add(group.label);
+                    apply();
+                });
+                apply();
             }
         } else {
             for (const item of this.options.items) this.renderRow(body, item);
@@ -159,7 +181,8 @@ export class TableView {
 
     private updateTableWidth(): void {
         const total = this.options.columns.reduce((sum, column) => sum + columnWidth(this.config, column), 0);
-        this.tableEl.style.width = `${total}px`;
+        this.tableEl.style.width = '100%';
+        this.tableEl.style.minWidth = `${total}px`;
     }
 
     private bindResize(handle: HTMLElement, column: TableColumnDef): void {
@@ -174,7 +197,7 @@ export class TableView {
                 const next = Math.max(MIN_COLUMN_WIDTH, Math.round(startWidth + moveEvent.clientX - startX));
                 this.config.widths[column.key] = next;
                 const col = this.colEls.get(column.key);
-                if (col) col.style.width = `${next}px`;
+                if (col && column.kind !== 'name') col.style.width = `${next}px`;
                 this.updateTableWidth();
             };
             const stop = (): void => {
@@ -190,7 +213,7 @@ export class TableView {
         });
     }
 
-    private renderRow(body: HTMLElement, item: MediaItem): void {
+    private renderRow(body: HTMLElement, item: MediaItem): HTMLElement {
         const row = body.createEl('tr', { cls: 'lorebase-table-row', attr: { 'data-lorebase-file-path': item.filePath } });
         if (this.options.isSelected(item)) row.addClass('is-selected');
         row.addEventListener('click', () => this.options.onOpen(item));
@@ -203,6 +226,7 @@ export class TableView {
             this.renderCell(cell, item, column);
             if (this.options.isJustSaved(item, column)) cell.addClass('lorebase-cell-just-saved');
         }
+        return row;
     }
 
     private renderCell(cell: HTMLElement, item: MediaItem, column: TableColumnDef): void {

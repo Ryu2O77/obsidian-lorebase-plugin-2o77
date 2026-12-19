@@ -20300,3 +20300,13 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-notes-toggle-parked { display: none; }
 
 .lorebase-companion-segments .lorebase-editmode-segment.is-active { transform: none; }
+
+/* Table: same header box for every column, foldable groups, group counters */
+.lorebase-table-th-sort.is-static { cursor: default; }
+.lorebase-table-th-sort.is-static:hover { background: transparent; color: inherit; }
+.lorebase-table-group.is-toggle { cursor: pointer; user-select: none; }
+.lorebase-table-group.is-toggle:hover td { background: var(--background-modifier-hover); }
+.lorebase-table-group-caret { display: inline-flex; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; color: var(--text-faint); }
+.lorebase-table-group-caret svg { width: 14px; height: 14px; }
+.lorebase-table-group-count { margin-left: 10px; padding: 1px 8px; border-radius: 10px; background: var(--background-modifier-border); color: var(--text-muted); font-size: 0.85em; font-weight: 500; }
+.lorebase-table-row.is-group-collapsed { display: none; }
