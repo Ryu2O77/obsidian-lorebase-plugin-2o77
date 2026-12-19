@@ -20295,3 +20295,5 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-recommendations > .lorebase-editmode-related.is-merged .lorebase-editmode-panel-title-row { cursor: default; margin-bottom: 8px; }
 .lorebase-recommendations > .lorebase-editmode-related.is-merged .lorebase-editmode-panel-title { font-size: 0.78rem; color: var(--text-muted); }
 .lorebase-recommendations > .lorebase-editmode-related.is-merged .lorebase-related-caret { display: none; }
+
+.lorebase-editmode-facts > .lorebase-editmode-original-title { margin: 0; padding: 8px 12px 2px; }

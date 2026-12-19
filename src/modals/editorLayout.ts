@@ -43,6 +43,14 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
         titleMeta.addClass('is-in-sidebar');
         // The description panel (Description / My notes tabs) stays where the original editor has it.
         titleMeta.querySelector('.lorebase-editmode-title-meta-actions')?.remove();
+        // Always open, like in the updated editor: tabs, personal context row, then the text.
+        const notesPanel = center.querySelector<HTMLElement>('.lorebase-editmode-notes');
+        if (notesPanel) {
+            notesPanel.addClass('is-always-open');
+            const personal = notesPanel.querySelector<HTMLElement>('.lorebase-notes-personal-context');
+            const notesShell = notesPanel.querySelector<HTMLElement>('.lorebase-editmode-notes-shell');
+            if (personal && notesShell) notesShell.before(personal);
+        }
         let genresBlock: HTMLElement | null = null;
         // One card of "label + value" rows: year, format, director/author, studio, genres.
         const facts = createDiv({ cls: 'lorebase-editmode-panel lorebase-editmode-facts' });
@@ -50,7 +58,7 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
         if (metaRow) facts.appendChild(metaRow);
         // Original title sits right above the description.
         const original = titleMeta.querySelector<HTMLElement>('.lorebase-editmode-original-title');
-        if (original) titleMeta.prepend(original);
+        if (original) facts.prepend(original);
         const creator = root.querySelector<HTMLInputElement>('[data-field="director"], [data-field="authors"], [data-field="developer"]')?.closest<HTMLElement>('.lorebase-editmode-field');
         if (creator) facts.appendChild(creator);
         const studio = root.querySelector<HTMLInputElement>('[data-field="studios"]')?.closest<HTMLElement>('.lorebase-editmode-field');
@@ -156,6 +164,10 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
         shell?.querySelector<HTMLElement>('.lorebase-desc-edit')?.click();
     });
     frame.after(identity);
+    const sidebarMeta = left.querySelector<HTMLElement>('.lorebase-editmode-title-meta');
+    if (sidebarMeta && Array.from(sidebarMeta.children).every((child) => !child.textContent?.trim() && !child.querySelector('input, textarea, button'))) {
+        sidebarMeta.setCssStyles({ display: 'none' });
+    }
 
     // The type dropdown becomes a badge in the poster corner.
     const typeControl = left.querySelector<HTMLElement>('.lorebase-classification-panel [data-field="work-type"]');
