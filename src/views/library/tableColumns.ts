@@ -50,7 +50,7 @@ const BUILTINS: Array<{ key: string; label: keyof TableLabels; kind: TableCellKi
     { key: 'b:community', label: 'community', kind: 'number', width: 100 },
     { key: 'b:progress', label: 'progress', kind: 'text', width: 120 },
     { key: 'b:episodeTotal', label: 'episodeTotal', kind: 'number', width: 120 },
-    { key: 'b:episodeCurrent', label: 'episodeCurrent', kind: 'text', width: 130 },
+    { key: 'b:episodeCurrent', label: 'episodeCurrent', kind: 'text', width: 160 },
     { key: 'b:franchise', label: 'franchise', kind: 'list', width: 180 },
     { key: 'b:people', label: 'people', kind: 'list', width: 180 },
     { key: 'b:platforms', label: 'platforms', kind: 'list', width: 160 },

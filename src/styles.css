@@ -20310,3 +20310,15 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-table-group-caret svg { width: 14px; height: 14px; }
 .lorebase-table-group-count { margin-left: 10px; padding: 1px 8px; border-radius: 10px; background: var(--background-modifier-border); color: var(--text-muted); font-size: 0.85em; font-weight: 500; }
 .lorebase-table-row.is-group-collapsed { display: none; }
+
+/* Table headers: plain text (no button look); sortable ones keep the arrow and highlight the active one with colour only */
+.lorebase-table-th .lorebase-table-th-sort,
+.lorebase-table-th .lorebase-table-th-sort:hover,
+.lorebase-table-th .lorebase-table-th-sort:focus-visible,
+.lorebase-table-th .lorebase-table-th-sort.is-active,
+.lorebase-table-th .lorebase-table-th-sort.is-active:hover {
+    background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 5px 9px;
+}
+.lorebase-table-th .lorebase-table-th-sort:hover, .lorebase-table-th .lorebase-table-th-sort:focus-visible { color: var(--text-normal); }
+.lorebase-table-th .lorebase-table-th-sort.is-active, .lorebase-table-th .lorebase-table-th-sort.is-active:hover { color: var(--lorebase-accent); }
+.lorebase-table-th .lorebase-table-th-sort.is-static:hover { color: inherit; }
