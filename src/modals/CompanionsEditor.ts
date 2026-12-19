@@ -200,7 +200,7 @@ export class CompanionsEditor {
             const label = this.options.statusLabels[value];
             const button = segments.createEl('button', {
                 cls: 'lorebase-editmode-segment',
-                attr: { type: 'button', 'aria-pressed': 'false', 'aria-label': label, title: label },
+                attr: { type: 'button', 'aria-pressed': 'false', 'aria-label': label, title: label, 'data-status': value },
             });
             setIcon(button.createSpan({ cls: 'lorebase-editmode-segment-icon', attr: { 'aria-hidden': 'true' } }), icons[value]);
             button.addEventListener('click', () => {
