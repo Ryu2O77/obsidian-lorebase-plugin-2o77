@@ -141,9 +141,87 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
     moveTitleUnderPoster(root);
     moveDatesUnderPoster(root);
     bindRatingPreview(root);
+    try { applyCoverStyle(root, left); } catch (error) { console.error('Lorebase: cover layout failed', error); }
     if (options.beta) {
         applyBetaLayout(root, left, center, right);
     }
+}
+
+const QUICK_ICONS: Record<string, string> = { favorite: 'heart', release: 'calendar-clock', wishlist: 'bookmark', adult: '' };
+
+/**
+ * Left sidebar in the style of the updated editor: title, year and runtime over the poster,
+ * the type as a badge in the corner and the quick settings as a row of icon buttons.
+ */
+function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
+    const card = left.querySelector<HTMLElement>('.lorebase-editmode-poster-card');
+    const frame = card?.querySelector<HTMLElement>('.lorebase-editmode-poster-frame');
+    if (!card || !frame) return;
+    root.addClass('lorebase-cover-editor');
+
+    const identity = createDiv({ cls: 'lorebase-game-cover-identity' });
+    const titleRow = root.querySelector<HTMLElement>('.lorebase-editmode-title-row');
+    if (titleRow) {
+        titleRow.removeClass('is-under-poster');
+        titleRow.addClass('lorebase-game-cover-title-row');
+        titleRow.querySelector<HTMLElement>('input')?.addClass('lorebase-game-cover-title');
+        identity.appendChild(titleRow);
+    }
+    const yearInput = root.querySelector<HTMLInputElement>('.lorebase-editmode-facts [data-field="year"]');
+    if (yearInput) {
+        const field = yearInput.closest<HTMLElement>('.lorebase-editmode-field');
+        yearInput.addClass('lorebase-game-cover-year');
+        identity.appendChild(yearInput);
+        field?.remove();
+    }
+    const runtime = root.querySelector<HTMLElement>('.lorebase-movie-duration-meta');
+    if (runtime) identity.appendChild(runtime);
+    frame.after(identity);
+
+    // The type dropdown becomes a badge in the poster corner.
+    const typeControl = left.querySelector<HTMLElement>('.lorebase-classification-panel [data-field="work-type"]');
+    const typePanel = typeControl?.closest<HTMLElement>('.lorebase-classification-panel');
+    if (typeControl && typePanel && !typePanel.classList.contains('lorebase-game-cover-type')) {
+        typePanel.querySelector('.lorebase-editmode-field-label')?.remove();
+        typePanel.className = 'lorebase-classification-panel lorebase-game-cover-type';
+        typeControl.querySelector('button')?.addClass('lorebase-card-work-type');
+        typeControl.style.setProperty('--lorebase-type-color', 'var(--interactive-accent)');
+        card.appendChild(typePanel);
+    }
+
+    // Quick settings: icon buttons that forward to the original switches (which stay hidden as the source of truth).
+    root.querySelectorAll('.lorebase-editmode-heart-btn').forEach((heart) => heart.remove());
+    const quick = left.querySelector<HTMLElement>('.lorebase-editmode-quick-settings');
+    const list = quick?.querySelector<HTMLElement>('.lorebase-editmode-toggle-list');
+    if (!quick || !list || list.dataset.coverStyled) return;
+    list.dataset.coverStyled = 'true';
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('.lorebase-editmode-switch-row'));
+    const actions = createDiv({ cls: 'lorebase-game-quick-actions' });
+    actions.style.setProperty('--quick-columns', String(Math.max(1, rows.length)));
+    for (const row of rows) {
+        const original = row.querySelector<HTMLButtonElement>('[data-toggle]');
+        if (!original) continue;
+        const key = original.dataset.toggle ?? '';
+        const label = row.querySelector('.lorebase-editmode-switch-label')?.textContent?.trim() ?? key;
+        const button = actions.createEl('button', {
+            cls: 'lorebase-editmode-icon-btn',
+            attr: { type: 'button', 'data-toggle-proxy': key, 'aria-label': label, title: label },
+        });
+        const icon = QUICK_ICONS[key] ?? 'toggle-left';
+        if (icon) setIcon(button.createSpan({ attr: { 'aria-hidden': 'true' } }), icon);
+        else button.createSpan({ text: '18+', attr: { 'aria-hidden': 'true' } });
+        const sync = (): void => {
+            const active = original.classList.contains('is-active') || original.getAttribute('aria-pressed') === 'true';
+            button.toggleClass('is-active', active);
+            button.setAttribute('aria-pressed', String(active));
+        };
+        button.addEventListener('click', () => { original.click(); sync(); });
+        new MutationObserver(sync).observe(original, { attributes: true, attributeFilter: ['class', 'aria-pressed'] });
+        sync();
+        row.addClass('is-hidden');
+    }
+    list.after(actions);
+    list.addClass('is-hidden');
 }
 
 function collapseTags(right: HTMLElement): void {
