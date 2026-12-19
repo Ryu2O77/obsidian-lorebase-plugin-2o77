@@ -1,5 +1,6 @@
 import { Notice, Platform, setIcon } from 'obsidian';
 import { t } from '../localization';
+import { compactGameText } from '../localization/compactGameEditor';
 import { bindStarHover, paintStars } from './halfStars';
 import { mountEpisodeNotes, type NoteKind } from './episodeNotes';
 
@@ -165,6 +166,9 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
         titleRow.removeClass('is-under-poster');
         titleRow.addClass('lorebase-game-cover-title-row');
         titleRow.querySelector<HTMLElement>('input')?.addClass('lorebase-game-cover-title');
+        const pencil = titleRow.createEl('button', { cls: 'lorebase-game-cover-pencil', attr: { type: 'button', 'aria-label': compactGameText('editCoverTitle'), title: compactGameText('editCoverTitle') } });
+        setIcon(pencil, 'pencil');
+        pencil.addEventListener('click', () => titleRow.querySelector<HTMLInputElement>('input')?.focus());
         identity.appendChild(titleRow);
     }
     const yearInput = root.querySelector<HTMLInputElement>('.lorebase-editmode-facts [data-field="year"]');
@@ -176,6 +180,14 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
     }
     const runtime = root.querySelector<HTMLElement>('.lorebase-movie-duration-meta');
     if (runtime) identity.appendChild(runtime);
+    const notesBtn = identity.createEl('button', { cls: 'lorebase-game-cover-notes', attr: { type: 'button', 'aria-label': compactGameText('descriptionNotes'), title: compactGameText('descriptionNotes') } });
+    setIcon(notesBtn.createSpan({ attr: { 'aria-hidden': 'true' } }), 'notebook-pen');
+    notesBtn.createSpan({ text: compactGameText('notesShort') });
+    notesBtn.addEventListener('click', () => {
+        const shell = root.querySelector<HTMLElement>('.lorebase-editmode-description-shell');
+        shell?.scrollIntoView({ block: 'nearest' });
+        shell?.querySelector<HTMLElement>('.lorebase-desc-edit')?.click();
+    });
     frame.after(identity);
 
     // The type dropdown becomes a badge in the poster corner.
@@ -189,6 +201,16 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
         card.appendChild(typePanel);
     }
 
+    // Country of origin (anime) becomes a second badge on the poster, next to the type.
+    const countryControl = left.querySelector<HTMLElement>('.lorebase-classification-panel [data-field="country"]');
+    const countryPanel = countryControl?.closest<HTMLElement>('.lorebase-classification-panel');
+    if (countryControl && countryPanel && !countryPanel.classList.contains('lorebase-game-cover-type')) {
+        countryPanel.querySelector('.lorebase-editmode-field-label')?.remove();
+        countryPanel.className = 'lorebase-classification-panel lorebase-game-cover-type lorebase-anime-cover-country';
+        countryControl.querySelector('button')?.addClass('lorebase-card-work-type');
+        card.appendChild(countryPanel);
+    }
+
     // Quick settings: icon buttons that forward to the original switches (which stay hidden as the source of truth).
     root.querySelectorAll('.lorebase-editmode-heart-btn').forEach((heart) => heart.remove());
     const quick = left.querySelector<HTMLElement>('.lorebase-editmode-quick-settings');
@@ -199,9 +221,9 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
     const actions = createDiv({ cls: 'lorebase-game-quick-actions' });
     actions.style.setProperty('--quick-columns', String(Math.max(1, rows.length)));
     for (const row of rows) {
-        const original = row.querySelector<HTMLButtonElement>('[data-toggle]');
+        const original = row.querySelector<HTMLButtonElement>('[data-toggle]') ?? row.querySelector<HTMLButtonElement>('button.lorebase-editmode-switch');
         if (!original) continue;
-        const key = original.dataset.toggle ?? '';
+        const key = original.dataset.toggle ?? 'adult';
         const label = row.querySelector('.lorebase-editmode-switch-label')?.textContent?.trim() ?? key;
         const button = actions.createEl('button', {
             cls: 'lorebase-editmode-icon-btn',

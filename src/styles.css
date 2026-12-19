@@ -20269,3 +20269,21 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-cover-editor .lorebase-game-cover-identity .lorebase-movie-duration-meta, .lorebase-cover-editor .lorebase-game-cover-identity .lorebase-movie-duration-meta * { color: rgb(255 255 255 / 86%); }
 .lorebase-cover-editor .lorebase-editmode-quick-settings .lorebase-editmode-toggle-list.is-hidden { display: none; }
 .lorebase-cover-editor .lorebase-editmode-quick-settings .lorebase-game-quick-actions { margin-top: 6px; }
+
+/* Cover identity details (title left-aligned, pencil, notes), quick button colours */
+.lorebase-cover-editor .lorebase-game-cover-identity input,
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-editmode-title-input { text-align: left; }
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-game-cover-title-row { justify-content: space-between; }
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-game-cover-notes { justify-self: end; }
+.lorebase-cover-editor .lorebase-game-quick-actions [data-toggle-proxy='favorite'] { --quick-color: var(--color-red); }
+.lorebase-cover-editor .lorebase-game-quick-actions [data-toggle-proxy='adult'] { --quick-color: var(--color-pink, var(--color-purple)); }
+.lorebase-cover-editor .lorebase-game-quick-actions [data-toggle-proxy='release'] { --quick-color: var(--color-orange); }
+.lorebase-cover-editor .lorebase-game-quick-actions [data-toggle-proxy='wishlist'] { --quick-color: var(--color-blue); }
+.lorebase-cover-editor .lorebase-game-quick-actions button { --quick-color: var(--interactive-accent); border: 1px solid var(--background-modifier-border); background: var(--background-secondary); color: var(--text-muted); }
+.lorebase-cover-editor .lorebase-game-quick-actions button:hover { color: var(--text-normal); }
+.lorebase-cover-editor .lorebase-game-quick-actions button.is-active {
+    border-color: color-mix(in srgb, var(--quick-color) 60%, var(--background-modifier-border));
+    background: color-mix(in srgb, var(--quick-color) 15%, var(--background-secondary));
+    color: var(--quick-color);
+}
+.lorebase-cover-editor .lorebase-editmode-poster-card > .lorebase-game-cover-type.lorebase-anime-cover-country { justify-self: end; align-self: start; }
