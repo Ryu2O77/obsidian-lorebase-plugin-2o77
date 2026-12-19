@@ -222,6 +222,10 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
     }
     list.after(actions);
     list.addClass('is-hidden');
+    // Right under the poster (then priority), like the updated editor.
+    card.after(quick);
+    const priority = left.querySelector<HTMLElement>('.lorebase-priority-control')?.closest<HTMLElement>('.lorebase-editmode-panel') ?? left.querySelector<HTMLElement>('.lorebase-priority-control');
+    if (priority) quick.after(priority);
 }
 
 function collapseTags(right: HTMLElement): void {
