@@ -38,44 +38,11 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
     // Title, year, genres and description go under the poster.
     const poster = left.querySelector<HTMLElement>('.lorebase-editmode-poster-card');
     const titleMeta = center.querySelector<HTMLElement>('.lorebase-editmode-title-meta');
-    const notes = center.querySelector<HTMLElement>('.lorebase-editmode-notes');
     if (poster && titleMeta) {
         poster.after(titleMeta);
         titleMeta.addClass('is-in-sidebar');
-        if (notes) {
-            // Description lives inside the identity panel as a plain text area (no title row, counter or "saved" label).
-            const shell = notes.querySelector<HTMLElement>('.lorebase-editmode-notes-shell');
-            const area = notes.querySelector<HTMLTextAreaElement>('textarea');
-            titleMeta.querySelector('.lorebase-editmode-title-meta-actions')?.remove();
-            if (shell && area) {
-                area.setAttribute('rows', '6');
-                area.placeholder = t('editDescription');
-                shell.addClass('lorebase-editmode-description-shell');
-                titleMeta.appendChild(shell);
-                // Upstream's description reader / personal-context styles are scoped to this class.
-                titleMeta.addClass('lorebase-notes-editor');
-                const personal = notes.querySelector<HTMLElement>('.lorebase-notes-personal-context');
-                if (personal) titleMeta.appendChild(personal);
-                // Read-only by default (upstream reader with "Read more"); click the text or the pencil to edit,
-                // leave the field to go back to reading. The upstream edit button lives in the hidden notes header.
-                const editBtn = notes.querySelector<HTMLButtonElement>('[data-action="edit-description"]');
-                const syncReading = (): void => titleMeta.toggleClass('is-reading-notes', notes.hasClass('is-reading-notes'));
-                syncReading();
-                new MutationObserver(syncReading).observe(notes, { attributes: true, attributeFilter: ['class'] });
-                growWithContent(area);
-                const pencil = shell.createEl('button', { cls: 'lorebase-desc-edit', attr: { type: 'button', 'aria-label': t('editDescription'), title: t('editDescription') } });
-                setIcon(pencil, 'pencil');
-                const startEditing = (): void => { if (notes.hasClass('is-reading-notes')) editBtn?.click(); };
-                pencil.addEventListener('click', startEditing);
-                shell.querySelector('.lorebase-notes-reader-content')?.addEventListener('click', (evt) => {
-                    if (!window.getSelection()?.toString()) startEditing();
-                    evt.stopPropagation();
-                });
-                area.addEventListener('blur', () => { if (!notes.hasClass('is-reading-notes')) editBtn?.click(); });
-            }
-            notes.removeClass('is-always-open');
-            notes.setCssStyles({ display: 'none' });
-        }
+        // The description panel (Description / My notes tabs) stays where the original editor has it.
+        titleMeta.querySelector('.lorebase-editmode-title-meta-actions')?.remove();
         let genresBlock: HTMLElement | null = null;
         // One card of "label + value" rows: year, format, director/author, studio, genres.
         const facts = createDiv({ cls: 'lorebase-editmode-panel lorebase-editmode-facts' });
@@ -372,6 +339,11 @@ function applyBetaLayout(root: HTMLElement, left: HTMLElement, center: HTMLEleme
 
 /** "My notes" as its own panel in the centre column, instead of a tab on the description. */
 function mountMyNotes(center: HTMLElement, options: EditorLayoutOptions): void {
+    if (center.querySelector('.lorebase-editmode-notes')) {
+        // The original notes panel already has the "My notes" tab: no separate box.
+        if (!mergeRelatedIntoSimilar(center)) collapseRelated(center);
+        return;
+    }
     if (!options.setMyNotes || center.querySelector('.lorebase-editmode-my-notes')) return;
     const panel = createDiv({ cls: 'lorebase-editmode-panel lorebase-editmode-panel-glass lorebase-editmode-my-notes is-collapsed' });
     const root = center.closest<HTMLElement>('.lorebase-editmode-view') ?? center;
@@ -494,26 +466,6 @@ function wrapTitle(titleMeta: HTMLElement): void {
     input.addClass('is-hidden');
     window.requestAnimationFrame(resize);
     window.setTimeout(resize, 150);
-}
-
-/** Makes a text area as tall as its text, so it reads like plain text instead of a scrolling box. */
-function growWithContent(area: HTMLTextAreaElement): void {
-    const resize = (): void => {
-        area.setCssStyles({ height: 'auto' });
-        area.setCssStyles({ height: `${area.scrollHeight}px` });
-    };
-    area.addEventListener('input', resize);
-    const descriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
-    if (descriptor?.get && descriptor.set) {
-        const { get, set } = descriptor;
-        Object.defineProperty(area, 'value', {
-            configurable: true,
-            get() { return get.call(area) as string; },
-            set(next: string) { set.call(area, next); window.requestAnimationFrame(resize); },
-        });
-    }
-    window.requestAnimationFrame(resize);
-    window.setTimeout(resize, 200);
 }
 
 /** Start / finish dates live under the poster, where there is room, instead of a mostly empty column. */
