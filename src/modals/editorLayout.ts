@@ -496,7 +496,11 @@ function moveDatesUnderPoster(root: HTMLElement): void {
     const dates = root.querySelector<HTMLElement>('.lorebase-editmode-status-rating .lorebase-editmode-play-dates');
     if (!dates) return;
     // Start / finish dates are rows of the facts card (year, director, ...).
+    const disclosure = dates.closest<HTMLElement>('details.lorebase-tracking-dates');
     (facts ?? card)?.appendChild(dates);
+    // The "Dates" toggle next to "Detailed rating" has nothing left to open once the dates live in the sidebar.
+    disclosure?.remove();
+    root.querySelectorAll('[data-action="toggle-tracking-dates"]').forEach((button) => button.remove());
 }
 
 /** Hovering the personal rating stars previews the value (and half stars) before clicking. */
