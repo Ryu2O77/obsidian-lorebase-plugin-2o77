@@ -257,7 +257,7 @@ export class RelatedMediaEditor {
     }
 }
 
-class RelatedMediaPickerModal extends Modal {
+export class RelatedMediaPickerModal extends Modal {
     private query = '';
     private mediaFilter: RelatedMediaLink['type'] | 'all';
     private listEl: HTMLElement | null = null;

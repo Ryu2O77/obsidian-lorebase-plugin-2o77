@@ -45,7 +45,7 @@ import { compactGameText } from '../localization/compactGameEditor';
 import { et } from '../localization/episodes';
 import { appendEditorTemplate, bindCompactEditorChrome, buildCompactCoverIdentity, buildCompactQuickSettings, buildCompactWorkTypeBadge, buildEditorHeaderActions, buildEditorTimestampRows, buildSummaryNotesPanel, focusSummaryNotes, formatCompactEditorRating } from './compactEditorLayout';
 import { bindCompactEditorChips, buildCompactEditorChips } from './compactEditorChips';
-import { RelatedMediaEditor } from './RelatedMediaEditor';
+import { RelatedMediaEditor, RelatedMediaPickerModal } from './RelatedMediaEditor';
 import { bindSourceUrlButton } from './sourceUrlButton';
 import { extractMarkdownSection } from '../services/markdownSections';
 import { HierarchicalDatePicker, validateDatePickers } from './HierarchicalDatePicker';
@@ -851,7 +851,7 @@ export class VideoEditModal extends Modal {
             new RelatedMediaPickerModal(this.app, candidates, (items) => {
                 this.relatedMedia = this.normalizeRelatedMedia([...this.relatedMedia, ...items]);
                 this.renderRelatedMedia(root);
-            }).open();
+            }, false).open();
         });
     }
 
@@ -1626,167 +1626,3 @@ export class VideoEditModal extends Modal {
     }
 }
 
-class RelatedMediaPickerModal extends Modal {
-    private candidates: RelatedCandidate[];
-    private onPick: (candidates: RelatedCandidate[]) => void;
-    private query = '';
-    private mediaFilter: RelatedMediaLink['type'] = 'anime';
-    private listEl: HTMLElement | null = null;
-    private footerEl: HTMLElement | null = null;
-    private selectedPaths = new Set<string>();
-    private selectedOrder: string[] = [];
-
-    constructor(app: App, candidates: RelatedCandidate[], onPick: (candidates: RelatedCandidate[]) => void) {
-        super(app);
-        this.candidates = candidates;
-        this.onPick = onPick;
-    }
-
-    onOpen(): void {
-        const { contentEl } = this;
-        contentEl.empty();
-        contentEl.addClass('lorebase-related-picker', 'lorebase-modal-panel');
-        this.modalEl.addClass('lorebase-related-picker-container');
-
-        const header = contentEl.createDiv({ cls: 'lorebase-related-picker-header' });
-        header.createEl('h2', { text: t('editRelatedPickerTitle') });
-
-        const search = contentEl.createEl('input', {
-            cls: 'lorebase-editmode-input lorebase-related-picker-search',
-            attr: { type: 'text', placeholder: t('promptSearchPlaceholder') },
-        });
-        search.addEventListener('input', () => {
-            this.query = search.value.trim().toLowerCase();
-            this.renderList();
-        });
-
-        const filters = contentEl.createDiv({ cls: 'lorebase-related-picker-filters' });
-        const filterOptions: Array<{ value: RelatedMediaLink['type']; label: string }> = [
-            { value: 'game', label: t('settingsGames') },
-            { value: 'anime', label: t('settingsAnime') },
-            { value: 'movie', label: t('settingsMovies') },
-            { value: 'series', label: t('settingsSeries') },
-            { value: 'book', label: t('settingsBooks') },
-            { value: 'manga', label: t('settingsManga') },
-        ];
-        for (const option of filterOptions) {
-            const button = filters.createEl('button', {
-                cls: `lorebase-related-picker-filter ${this.mediaFilter === option.value ? 'is-active' : ''}`,
-                text: option.label,
-                attr: { type: 'button', 'aria-pressed': String(this.mediaFilter === option.value) },
-            });
-            button.addEventListener('click', () => {
-                this.mediaFilter = option.value;
-                filters.querySelectorAll<HTMLButtonElement>('.lorebase-related-picker-filter').forEach((entry) => {
-                    const active = entry === button;
-                    entry.toggleClass('is-active', active);
-                    entry.setAttr('aria-pressed', String(active));
-                });
-                this.renderList();
-            });
-        }
-
-        this.listEl = contentEl.createDiv({ cls: 'lorebase-related-picker-grid' });
-        this.footerEl = contentEl.createDiv({ cls: 'lorebase-related-picker-footer' });
-        this.renderList();
-        this.renderFooter();
-        search.focus();
-    }
-
-    onClose(): void {
-        this.contentEl.empty();
-        this.modalEl.removeClass('lorebase-related-picker-container');
-    }
-
-    private renderList(): void {
-        if (!this.listEl) return;
-        this.listEl.empty();
-        const query = this.query;
-        const items = this.candidates
-            .filter((candidate) => {
-                if (!query) return candidate.type === this.mediaFilter;
-                return candidate.title.toLowerCase().includes(query) || candidate.path.toLowerCase().includes(query);
-            })
-            .slice(0, 80);
-
-        if (!items.length) {
-            this.listEl.createDiv({ cls: 'lorebase-editmode-related-empty', text: t('editRelatedEmpty') });
-            return;
-        }
-
-        for (const item of items) {
-            const card = this.listEl.createEl('button', {
-                cls: `lorebase-related-picker-card ${this.selectedPaths.has(item.path) ? 'is-selected' : ''}`,
-                attr: {
-                    type: 'button',
-                    title: item.path,
-                    'aria-pressed': String(this.selectedPaths.has(item.path)),
-                },
-            });
-            const image = card.createDiv({ cls: 'lorebase-related-picker-card-image' });
-            const imageUrl = item.imageUrl || DEFAULT_COVER;
-            image.setCssStyles({ backgroundImage: `url("${imageUrl.replace(/"/g, '\\"')}")` });
-            image.createSpan({ cls: 'lorebase-related-picker-card-type', text: this.getTypeLabel(item.type) });
-            card.createSpan({ cls: 'lorebase-related-picker-card-check', text: '✓' });
-            const body = card.createDiv({ cls: 'lorebase-related-picker-card-body' });
-            body.createDiv({ cls: 'lorebase-related-picker-card-title', text: item.title });
-            body.createDiv({ cls: 'lorebase-related-picker-card-path', text: item.path });
-            card.addEventListener('click', () => {
-                this.toggleCandidate(item.path);
-                this.renderList();
-                this.renderFooter();
-            });
-        }
-    }
-
-    private toggleCandidate(path: string): void {
-        if (this.selectedPaths.has(path)) {
-            this.selectedPaths.delete(path);
-            this.selectedOrder = this.selectedOrder.filter((entry) => entry !== path);
-            return;
-        }
-        this.selectedPaths.add(path);
-        this.selectedOrder.push(path);
-    }
-
-    private renderFooter(): void {
-        if (!this.footerEl) return;
-        this.footerEl.empty();
-        const count = this.selectedPaths.size;
-        this.footerEl.createSpan({
-            cls: 'lorebase-related-picker-selected',
-            text: count ? `${t('promptSelectedLabel')}: ${count}` : '',
-        });
-        const actions = this.footerEl.createDiv({ cls: 'lorebase-related-picker-actions' });
-        const cancel = actions.createEl('button', {
-            cls: 'lorebase-button lorebase-button-secondary',
-            text: t('commonCancel'),
-            attr: { type: 'button' },
-        });
-        cancel.addEventListener('click', () => this.close());
-        const add = actions.createEl('button', {
-            cls: 'lorebase-button lorebase-button-primary',
-            text: count ? `${t('promptAddSelected')} (${count})` : t('promptAddSelected'),
-            attr: { type: 'button' },
-        });
-        add.disabled = count === 0;
-        add.toggleClass('is-disabled', add.disabled);
-        add.addEventListener('click', () => {
-            const picked = this.selectedOrder
-                .map((path) => this.candidates.find((candidate) => candidate.path === path))
-                .filter((candidate): candidate is RelatedCandidate => Boolean(candidate));
-            if (!picked.length) return;
-            this.onPick(picked);
-            this.close();
-        });
-    }
-
-    private getTypeLabel(type: RelatedMediaLink['type']): string {
-        if (type === 'anime') return t('settingsAnime');
-        if (type === 'movie') return t('settingsMovies');
-        if (type === 'series') return t('settingsSeries');
-        if (type === 'book') return t('settingsBooks');
-        if (type === 'manga') return t('settingsManga');
-        return t('settingsGames');
-    }
-}
