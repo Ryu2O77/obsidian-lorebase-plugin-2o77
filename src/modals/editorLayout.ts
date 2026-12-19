@@ -399,7 +399,33 @@ function mountMyNotes(center: HTMLElement, options: EditorLayoutOptions): void {
     const related = center.querySelector('.lorebase-editmode-related');
     if (related) related.before(panel);
     else center.appendChild(panel);
-    collapseRelated(center);
+    if (!mergeRelatedIntoSimilar(center)) collapseRelated(center);
+}
+
+/**
+ * "Related" (links to titles of your library) lives inside "Similar titles", above the online suggestions:
+ * one panel for everything that is alike. Falls back to the standalone panel when similar titles are off.
+ */
+function mergeRelatedIntoSimilar(center: HTMLElement): boolean {
+    const related = center.querySelector<HTMLElement>('.lorebase-editmode-related');
+    const similar = center.querySelector<HTMLElement>('details.lorebase-recommendations');
+    if (!related || !similar) return false;
+    related.addClass('is-merged');
+    const place = (): void => {
+        if (similar.hidden) {
+            related.removeClass('is-merged');
+            if (related.parentElement !== similar.parentElement || related.previousElementSibling !== similar) similar.after(related);
+            collapseRelated(center);
+        } else {
+            related.addClass('is-merged');
+            related.removeClass('is-collapsible', 'is-collapsed');
+            const summary = similar.querySelector(':scope > summary');
+            if (related.parentElement !== similar) summary?.after(related);
+        }
+    };
+    new MutationObserver(place).observe(similar, { attributes: true, attributeFilter: ['hidden'] });
+    place();
+    return true;
 }
 
 /** Related media becomes a collapsible panel, closed whenever the editor opens. */
