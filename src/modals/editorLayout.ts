@@ -168,8 +168,13 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
         parked.removeClass('lorebase-notes-toggle-parked');
         parked.className = 'lorebase-game-cover-notes';
         parked.setAttribute('title', compactGameText('descriptionNotes'));
-        const label = parked.querySelector<HTMLElement>('span:not([data-role="notes-toggle-icon"])');
+        // The original swaps this icon for a chevron on every toggle; the poster badge keeps a fixed notebook icon.
+        parked.querySelector('[data-role="notes-toggle-icon"]')?.remove();
+        const label = parked.querySelector<HTMLElement>('span');
         if (label) label.setText(compactGameText('notesShort'));
+        setIcon(parked.createSpan({ attr: { 'aria-hidden': 'true' } }), 'notebook-pen');
+        const badgeIcon = parked.lastElementChild;
+        if (badgeIcon) parked.prepend(badgeIcon);
         identity.appendChild(parked);
     }
     frame.after(identity);
