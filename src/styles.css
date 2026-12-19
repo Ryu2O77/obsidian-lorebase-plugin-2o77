@@ -20264,7 +20264,7 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-game-quick-actions svg { width: 16px; height: 16px; }
 .lorebase-cover-editor .lorebase-editmode-poster-card { padding: 0; overflow: hidden; }
 .lorebase-cover-editor .lorebase-editmode-poster-frame { border-radius: var(--radius-m); overflow: hidden; }
-.lorebase-cover-editor .lorebase-editmode-poster-card > .lorebase-game-cover-identity .lorebase-editmode-title-input { color: white; background: transparent; border-color: transparent; font-size: clamp(16px, 1.25vw, 21px); font-weight: 750; padding: 2px 4px; }
+.lorebase-cover-editor .lorebase-editmode-poster-card > .lorebase-game-cover-identity .lorebase-editmode-title-input { color: white; background: transparent; font-size: clamp(16px, 1.25vw, 21px); font-weight: 750; padding: 2px 4px; }
 .lorebase-cover-editor .lorebase-game-cover-identity .lorebase-editmode-title-row { margin: 0; padding: 0; border: 0; background: transparent; }
 .lorebase-cover-editor .lorebase-game-cover-identity .lorebase-movie-duration-meta, .lorebase-cover-editor .lorebase-game-cover-identity .lorebase-movie-duration-meta * { color: rgb(255 255 255 / 86%); }
 .lorebase-cover-editor .lorebase-editmode-quick-settings .lorebase-editmode-toggle-list.is-hidden { display: none; }
@@ -20297,3 +20297,8 @@ button.lorebase-poster-gallery-trailer-arrow {
 .lorebase-recommendations > .lorebase-editmode-related.is-merged .lorebase-related-caret { display: none; }
 
 .lorebase-editmode-facts > .lorebase-editmode-original-title { margin: 0; padding: 8px 12px 2px; }
+
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-editmode-title-input { border: 1px solid transparent; box-shadow: none; }
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-editmode-title-input:hover,
+.lorebase-cover-editor .lorebase-game-cover-identity .lorebase-editmode-title-input:focus { border-color: rgb(255 255 255 / 45%); }
+.lorebase-notes-toggle-parked { display: none; }

@@ -42,11 +42,16 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
         poster.after(titleMeta);
         titleMeta.addClass('is-in-sidebar');
         // The description panel (Description / My notes tabs) stays where the original editor has it.
+        // The original "Notes" toggle (opens / closes the description panel) moves onto the poster later.
+        const notesToggle = titleMeta.querySelector<HTMLElement>('[data-action="toggle-notes"]');
+        if (notesToggle) {
+            notesToggle.addClass('lorebase-notes-toggle-parked');
+            poster.appendChild(notesToggle);
+        }
         titleMeta.querySelector('.lorebase-editmode-title-meta-actions')?.remove();
-        // Always open, like in the updated editor: tabs, personal context row, then the text.
+        // Personal context row above the text, like the updated editor.
         const notesPanel = center.querySelector<HTMLElement>('.lorebase-editmode-notes');
         if (notesPanel) {
-            notesPanel.addClass('is-always-open');
             const personal = notesPanel.querySelector<HTMLElement>('.lorebase-notes-personal-context');
             const notesShell = notesPanel.querySelector<HTMLElement>('.lorebase-editmode-notes-shell');
             if (personal && notesShell) notesShell.before(personal);
@@ -146,7 +151,7 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
         titleRow.querySelector<HTMLElement>('input')?.addClass('lorebase-game-cover-title');
         const pencil = titleRow.createEl('button', { cls: 'lorebase-game-cover-pencil', attr: { type: 'button', 'aria-label': compactGameText('editCoverTitle'), title: compactGameText('editCoverTitle') } });
         setIcon(pencil, 'pencil');
-        pencil.addEventListener('click', () => titleRow.querySelector<HTMLInputElement>('input')?.focus());
+        pencil.addEventListener('click', () => (titleRow.querySelector<HTMLElement>('textarea') ?? titleRow.querySelector<HTMLElement>('input'))?.focus());
         identity.appendChild(titleRow);
     }
     const yearInput = root.querySelector<HTMLInputElement>('.lorebase-editmode-facts [data-field="year"]');
@@ -158,14 +163,15 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
     }
     const runtime = root.querySelector<HTMLElement>('.lorebase-movie-duration-meta');
     if (runtime) identity.appendChild(runtime);
-    const notesBtn = identity.createEl('button', { cls: 'lorebase-game-cover-notes', attr: { type: 'button', 'aria-label': compactGameText('descriptionNotes'), title: compactGameText('descriptionNotes') } });
-    setIcon(notesBtn.createSpan({ attr: { 'aria-hidden': 'true' } }), 'notebook-pen');
-    notesBtn.createSpan({ text: compactGameText('notesShort') });
-    notesBtn.addEventListener('click', () => {
-        const panel = root.querySelector<HTMLElement>('.lorebase-editmode-notes');
-        panel?.scrollIntoView({ block: 'nearest' });
-        if (panel?.hasClass('is-reading-notes')) panel.querySelector<HTMLElement>('[data-action^="edit-"]')?.click();
-    });
+    const parked = root.querySelector<HTMLButtonElement>('.lorebase-notes-toggle-parked');
+    if (parked) {
+        parked.removeClass('lorebase-notes-toggle-parked');
+        parked.className = 'lorebase-game-cover-notes';
+        parked.setAttribute('title', compactGameText('descriptionNotes'));
+        const label = parked.querySelector<HTMLElement>('span:not([data-role="notes-toggle-icon"])');
+        if (label) label.setText(compactGameText('notesShort'));
+        identity.appendChild(parked);
+    }
     frame.after(identity);
     const sidebarMeta = left.querySelector<HTMLElement>('.lorebase-editmode-title-meta');
     if (sidebarMeta && Array.from(sidebarMeta.children).every((child) => !child.textContent?.trim() && !child.querySelector('input, textarea, button'))) {
