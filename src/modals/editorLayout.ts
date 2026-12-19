@@ -104,6 +104,9 @@ function arrangeClassicEditorLayout(root: HTMLElement, options: EditorLayoutOpti
         }
         compactPartsHeader(progress);
     }
+    // Description / notes right under the status and rating, before the parts.
+    const notesAfterStatus = center.querySelector<HTMLElement>('.lorebase-editmode-notes');
+    if (notesAfterStatus && status) status.after(notesAfterStatus);
 
     // Community rating and metadata source on top of the right column.
     const source = right.querySelector<HTMLElement>('.lorebase-source-panel');
@@ -159,9 +162,9 @@ function applyCoverStyle(root: HTMLElement, left: HTMLElement): void {
     setIcon(notesBtn.createSpan({ attr: { 'aria-hidden': 'true' } }), 'notebook-pen');
     notesBtn.createSpan({ text: compactGameText('notesShort') });
     notesBtn.addEventListener('click', () => {
-        const shell = root.querySelector<HTMLElement>('.lorebase-editmode-description-shell');
-        shell?.scrollIntoView({ block: 'nearest' });
-        shell?.querySelector<HTMLElement>('.lorebase-desc-edit')?.click();
+        const panel = root.querySelector<HTMLElement>('.lorebase-editmode-notes');
+        panel?.scrollIntoView({ block: 'nearest' });
+        if (panel?.hasClass('is-reading-notes')) panel.querySelector<HTMLElement>('[data-action^="edit-"]')?.click();
     });
     frame.after(identity);
     const sidebarMeta = left.querySelector<HTMLElement>('.lorebase-editmode-title-meta');
